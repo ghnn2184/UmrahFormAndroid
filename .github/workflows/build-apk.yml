@@ -15,28 +15,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find and extract project ZIP
-        run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f -name "*.zip" | head -n 1)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "Error: No ZIP file found in root!"
-            exit 1
-          fi
-          echo "Found ZIP: $ZIP_FILE"
-          unzip -o "$ZIP_FILE" -d project_extracted
-          if [ -f "project_extracted/gradlew" ]; then
-            mv project_extracted/* .
-          else
-            SUBDIR=$(find project_extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)
-            if [ -n "$SUBDIR" ] && [ -f "$SUBDIR/gradlew" ]; then
-              mv "$SUBDIR"/* .
-            else
-              echo "Error: gradlew not found!"
-              exit 1
-            fi
-          fi
-          rm -rf project_extracted
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -44,8 +22,29 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Extract project files
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Unzipping $ZIP_FILE..."
+            unzip -o "$ZIP_FILE" -d .
+          fi
+          # اگر فایل‌ها درون یک زیرپوشه باز شده باشند، آنها را به ریشه منتقل کن
+          if [ ! -f "build.gradle.kts" ] && [ ! -f "build.gradle" ]; then
+            SUB_DIR=$(find . -maxdepth 2 -name "build.gradle*" -exec dirname {} \; | head -n 1)
+            if [ -n "$SUB_DIR" ] && [ "$SUB_DIR" != "." ]; then
+              cp -rn "$SUB_DIR"/* .
+            fi
+          fi
+          # اگر gradlew وجود نداشت، آن را به طور خودکار بساز
+          if [ ! -f "./gradlew" ]; then
+            echo "Generating Gradle wrapper..."
+            gradle wrapper --gradle-version 8.2
+          fi
+          chmod +x gradlew
 
       - name: Build APK
         run: ./gradlew assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m"
