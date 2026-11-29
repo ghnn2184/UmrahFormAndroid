@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سامانه ارزیابی عملکرد مناسبتی سرگروه‌های تبلیغی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{
+  --navy:#0d2137;--navy2:#173a5c;--blue:#1f5f8b;--gold:#c9a24a;--gold-l:#f6ecd6;
+  --bg:#eef2f7;--ink:#152435;--muted:#6b7f93;--line:#e2e9f1;--green:#12805c;--red:#b42318;
+  --shadow:0 10px 30px rgba(16,36,58,.08);--shadow-sm:0 3px 12px rgba(16,36,58,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.65;
+  background:
+    radial-gradient(1100px 460px at 88% -8%, #dbe8f4 0%, transparent 62%),
+    radial-gradient(900px 420px at -5% 0%, #f7efdd 0%, transparent 55%),
+    var(--bg);
+  background-attachment:fixed;}
+button,input,select,textarea{font:inherit}
+.shell{max-width:1180px;margin:auto;padding:16px}
+
+/* ---------- هدر ---------- */
+.top{position:relative;overflow:hidden;border-radius:20px;padding:26px 30px;color:#fff;
+  background:linear-gradient(125deg,#0b1e33 0%,#14395a 55%,#1d5a83 100%);
+  box-shadow:0 18px 44px rgba(13,33,55,.28);}
+.top:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(420px 200px at 92% 0%, rgba(201,162,74,.28), transparent 70%);pointer-events:none}
+.top:after{content:"";position:absolute;width:300px;height:300px;border:1px solid rgba(255,255,255,.13);
+  border-radius:50%;left:-90px;top:-150px;box-shadow:0 0 0 30px rgba(255,255,255,.04),0 0 0 70px rgba(255,255,255,.03)}
+.brand{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;color:#f0cd83;letter-spacing:.2px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(201,162,74,.25)}
+.top h1{font-size:clamp(19px,2.6vw,27px);margin:8px 0 4px;font-weight:800;line-height:1.5}
+.top p{margin:0;color:#c9d9e7;font-size:12.5px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;position:relative;z-index:1}
+.chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:30px;
+  padding:4px 12px;font-size:11px;color:#e6eef6;display:flex;gap:6px;align-items:center}
+.chip b{color:#f4d79a;font-weight:800}
+
+/* ---------- چیدمان ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:14px;align-items:start;margin-top:14px}
+aside{position:sticky;top:14px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- پنل ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.panel-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
+.step{flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:800;
+  color:#7a5a17;background:linear-gradient(145deg,#f7ecd2,#efdcb2);border:1px solid #e6d3a4}
+.panel-head h2{margin:0;font-size:15.5px;color:var(--navy);font-weight:800;line-height:1.5}
+.panel-head p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.panel-head .side{margin-right:auto;display:flex;gap:6px;flex-wrap:wrap}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 13px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-weight:700;font-size:11.5px;color:#40566c}
+label .req{color:var(--red)}
+input,select,textarea{border:1px solid #d7e0ea;border-radius:9px;padding:8px 10px;background:#fbfdff;color:var(--ink);
+  width:100%;min-width:0;font-size:12px;transition:.16s}
+input:hover,select:hover,textarea:hover{border-color:#c3d2e0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.16);background:#fff}
+textarea{min-height:52px;resize:vertical}
+.hint{font-size:10.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- جدول شاخص‌ها ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;max-height:560px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;min-width:560px}
+thead th{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#f4f8fc,#eaf1f7);color:#2c4257;
+  font-size:11px;font-weight:800;padding:8px 9px;text-align:right;border-bottom:1px solid #dbe5ef;white-space:nowrap}
+tbody td{padding:5px 9px;border-bottom:1px solid #eef3f8;font-size:11.5px;text-align:right;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafcfe}
+.idx{color:#a8873c;font-weight:800;width:34px;text-align:center!important}
+td.title{line-height:1.55}
+td.max{width:62px;text-align:center!important;font-weight:700;color:#3d5871}
+tr.group-row td{background:linear-gradient(90deg,#f2f7fc,#f8fbfe);color:var(--navy);font-weight:800;font-size:11.5px;
+  padding:7px 10px;border-right:3px solid var(--gold)}
+.score{width:96px}
+.score input{padding:5px 6px;text-align:center;font-weight:800;font-size:11.5px;min-height:30px;border-radius:7px;
+  background:linear-gradient(90deg,#e7f5ee var(--p,0%),#fbfdff var(--p,0%))}
+.score input:focus{background:#fff}
+.tbl-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meter{flex:1;min-width:180px;height:8px;border-radius:20px;background:#eef3f8;overflow:hidden;border:1px solid #e4ebf3}
+.meter i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#1f5f8b,#2f9c78);transition:width .25s}
+.meter-label{font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+/* ---------- بازه‌های حق‌الزحمه ---------- */
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.tier{padding:10px;border-left:1px solid #edf2f7;position:relative;background:#fff;transition:.2s}
+.tier:last-child{border-left:0}
+.tier:before{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:#e7eef5}
+.tier.active{background:linear-gradient(160deg,#fffaf0,#fff6e4)}
+.tier.active:before{background:var(--gold)}
+.tier h4{margin:0 0 2px;font-size:11.5px;color:var(--navy);font-weight:800}
+.tier .range{display:inline-block;font-size:9.5px;color:#5d7488;background:#eef4f9;border-radius:20px;padding:1px 7px;margin-bottom:7px}
+.tier.active .range{background:#fbeccd;color:#7d5c18}
+.tier label{font-size:9.5px;color:#5b7186;margin-bottom:2px;display:block}
+.tier input{padding:5px 7px;font-size:10.5px;min-height:29px;text-align:center;font-weight:700}
+.tier .fee{position:relative}
+.tier .fee input{padding-left:40px}
+.tier .fee:after{content:"تومان";position:absolute;left:8px;bottom:7px;font-size:9px;color:#8b9cab;pointer-events:none}
+.tier-warning{display:none;margin-top:10px;padding:8px 11px;border-radius:9px;background:#fff1f0;border:1px solid #f2c5c1;color:#a33a32;font-size:11px}
+.tier-warning.show{display:block}
+
+/* ---------- خلاصه کنار ---------- */
+.sum-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.sum-card h3{margin:0 0 12px;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:7px}
+.sum-card h3:before{content:"";width:4px;height:16px;border-radius:4px;background:var(--gold)}
+.ring-wrap{position:relative;width:132px;height:132px;margin:2px auto 10px}
+.ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#eef3f8;stroke-width:9}
+.ring-fg{fill:none;stroke:url(#grad);stroke-width:9;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;
+  transition:stroke-dashoffset .35s ease}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.ring-label b{font-size:25px;color:var(--navy);line-height:1.2}
+.ring-label span{font-size:10px;color:var(--muted)}
+.sum-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #edf2f7;font-size:11.5px}
+.sum-row:last-of-type{border-bottom:0}
+.sum-row span{color:var(--muted)}
+.sum-row b{color:var(--navy);font-weight:800;max-width:62%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pay-box{margin-top:10px;border-radius:11px;padding:10px 12px;background:linear-gradient(140deg,#eaf7f1,#f4fcf8);
+  border:1px solid #cfe9dd;text-align:center}
+.pay-box small{display:block;font-size:10px;color:#3f7a63}
+.pay-box b{display:block;font-size:17px;color:var(--green);font-weight:800;margin-top:1px}
+.mini-actions{display:flex;gap:6px;margin-top:11px}
+.mini-actions button{flex:1}
+
+/* ---------- دکمه‌ها ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.btn{border:0;border-radius:10px;padding:9px 15px;font-weight:800;font-size:12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.16s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(135deg,#1c5279,#1f6b8e);color:#fff;box-shadow:0 6px 16px rgba(31,95,139,.28)}
+.btn.gold{background:linear-gradient(135deg,#c9a24a,#dcb969);color:#2a1f08;box-shadow:0 6px 16px rgba(201,162,74,.28)}
+.btn.secondary{background:#f2f6fa;color:#2b4a66;border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:#4a637a;border:1px dashed #cddae6}
+.btn.danger{background:#fdf0ef;color:#a33a32;border:1px solid #f3cfcb}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-mini{border:1px solid #d9e3ed;background:#f8fbfe;color:#33506a;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:700;cursor:pointer}
+.btn-mini:hover{background:#eef5fb}
+.btn-mini.gold{background:#fdf6e7;border-color:#ecdbb6;color:#7d5c18}
+.btn-mini.red{background:#fdf0ef;border-color:#f3cfcb;color:#a33a32}
+
+/* ---------- گزارش‌های ذخیره‌شده ---------- */
+details.saved{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden}
+details.saved summary{cursor:pointer;padding:12px 16px;font-weight:800;font-size:12.5px;color:var(--navy);display:flex;align-items:center;gap:8px;list-style:none}
+details.saved summary::-webkit-details-marker{display:none}
+details.saved summary .badge{margin-right:auto;background:#eef4fa;color:#3a5d7c;border-radius:20px;padding:1px 9px;font-size:10.5px}
+.saved-body{padding:0 12px 12px;overflow:auto}
+.saved-table{width:100%;border-collapse:collapse;min-width:520px}
+.saved-table th,.saved-table td{padding:6px 8px;font-size:11px;border-bottom:1px solid #eef3f8;text-align:right;white-space:nowrap}
+.saved-table th{color:#4a637a;background:#f7fafc;font-weight:700}
+.saved-table td.num{font-variant-numeric:tabular-nums}
+.empty{padding:14px;text-align:center;color:var(--muted);font-size:11.5px}
+
+/* ---------- مودال ---------- */
+.modal{position:fixed;inset:0;background:#08172799;display:none;place-items:center;padding:18px;z-index:60}
+.modal.show{display:grid}
+.dialog{width:min(520px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0004;max-height:88vh;overflow:auto}
+.dialog h3{margin:0 0 10px;color:var(--navy);font-size:16px}
+.dialog p{font-size:12.5px;margin:6px 0}
+.dialog .actions{justify-content:flex-start;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);background:#0d2137;color:#fff;padding:10px 18px;
+  border-radius:30px;font-size:12px;box-shadow:0 10px 30px #0004;opacity:0;transition:.3s;z-index:70;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;order:-1}}
+@media(max-width:650px){
+  .shell{padding:9px}.top{padding:18px;border-radius:16px}
+  .grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+  .panel{padding:12px}.panel-head h2{font-size:14px}
+  .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tier:nth-child(2){border-left:0}
+  .tier:nth-child(-n+2){border-bottom:1px solid #edf2f7}
+  .ring-wrap{width:112px;height:112px}
+  .actions .btn{flex:1;justify-content:center}
+}
+@media print{
+  body{background:#fff}
+  .actions,.overlay,.modal,.toast,aside,.saved,.no-print{display:none!important}
+  .layout{display:block}
+  .shell{max-width:none;padding:0}
+  .panel,.top{box-shadow:none;break-inside:avoid}
+  .top{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .table-wrap{max-height:none;overflow:visible}
+  thead th{position:static}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="dot"></span> اداره کل اعزام مبلغ سازمان اوقاف و امور خیریه</div>
+    <h1>فرم ارزیابی عملکرد مناسبتی سرگروه‌های تبلیغی</h1>
+    <p>ثبت عملکرد استان، ارزیابی شاخص‌ها و تعیین حق‌الزحمه به‌صورت خودکار یا دستی — با خروجی اکسل حرفه‌ای و قابل ویرایش.</p>
+    <div class="chips">
+      <span class="chip">شاخص‌ها <b id="chipCount">۲۱</b></span>
+      <span class="chip">حداکثر امتیاز <b id="chipMax">۱۰۰</b></span>
+      <span class="chip">استان‌ها <b>۳۲</b></span>
+      <span class="chip">خروجی <b>Excel</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <form id="performanceForm">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="step">۱</span>
+            <div><h2>اطلاعات پایه گزارش</h2><p>استان، سرگروه و مشخصات اعزام</p></div>
+          </div>
+          <div class="grid">
+            <div class="field"><label for="province">استان <span class="req">*</span></label><select id="province" required><option value="">انتخاب استان</option></select></div>
+            <div class="field"><label for="leader">نام و نام خانوادگی سرگروه <span class="req">*</span></label><input id="leader" required placeholder="نام سرگروه"></div>
+            <div class="field"><label for="event">مناسبت تبلیغی <span class="req">*</span></label><input id="event" required placeholder="عنوان مناسبت"></div>
+            <div class="field"><label for="duration">مدت زمان حضور در استان</label><input id="duration" placeholder="مثلاً ۵ روز"></div>
+            <div class="field"><label for="preacherCount">تعداد مبلغ اعزامی <span class="req">*</span></label><input id="preacherCount" type="number" min="0" step="1" value="0" required></div>
+            <div class="field"><label for="followup">پیگیری غیرمستقیم امور محوله</label><select id="followup"><option value="ثبت نشده">انتخاب کنید</option><option>مستمر و مؤثر</option><option>نسبتاً مستمر</option><option>محدود</option></select></div>
+            <div class="field full"><label for="notes">توضیحات و مستندات تکمیلی</label><textarea id="notes" rows="2" placeholder="شرح اقدامات، ملاحظات و توضیحات تکمیلی..."></textarea></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="step">۲</span>
+            <div><h2>شاخص‌های ارزیابی عملکرد</h2><p>امتیاز هر زیرشاخص را از صفر تا سقف وارد کنید. عنوان و سقف شاخص‌ها نیز قابل ویرایش دستی است.</p></div>
+            <div class="side no-print">
+              <button class="btn-mini" type="button" id="editToggle">✏️ ویرایش شاخص‌ها</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead id="criteriaHead"></thead>
+            <tbody id="criteria"></tbody>
+          </table></div>
+          <div class="tbl-foot">
+            <div class="meter"><i id="meterFill"></i></div>
+            <span class="meter-label" id="meterLabel">۰ از ۱۰۰ امتیاز</span>
+            <button class="btn-mini gold" type="button" id="resetCriteria" style="display:none">بازگردانی شاخص‌های پیش‌فرض</button>
+          </div>
+        </section>
+
+        <section class="panel" id="honorariumPanel">
+          <div class="panel-head">
+            <span class="step">۳</span>
+            <div><h2>بازه‌های حق‌الزحمه</h2><p>سقف تعداد مبلغ و مبلغ هر بازه را دستی تنظیم کنید؛ بازه به‌صورت خودکار انتخاب می‌شود.</p></div>
+            <div class="side no-print"><button class="btn-mini" type="button" id="resetTiers">↺ مقادیر پیش‌فرض</button></div>
+          </div>
+          <div class="tiers">
+            <div class="tier" id="tierCard1">
+              <h4>بازه اول</h4><span class="range" id="tierRange1">۱ تا ۱۰ مبلغ</span>
+              <label for="tierMax1">حداکثر تعداد مبلغ</label>
+              <input id="tierMax1" type="number" min="1" step="1" value="10">
+              <label for="tierFee1" style="margin-top:5px">حق‌الزحمه بازه</label>
+              <div class="fee"><input id="tierFee1" type="number" min="0" step="1000" value="5000000"></div>
+            </div>
+            <div class="tier" id="tierCard2">
+              <h4>بازه دوم</h4><span class="range" id="tierRange2">۱۱ تا ۲۰ مبلغ</span>
+              <label for="tierMax2">حداکثر تعداد مبلغ</label>
+              <input id="tierMax2" type="number" min="1" step="1" value="20">
+              <label for="tierFee2" style="margin-top:5px">حق‌الزحمه بازه</label>
+              <div class="fee"><input id="tierFee2" type="number" min="0" step="1000" value="8000000"></div>
+            </div>
+            <div class="tier" id="tierCard3">
+              <h4>بازه سوم</h4><span class="range" id="tierRange3">۲۱ تا ۳۰ مبلغ</span>
+              <label for="tierMax3">حداکثر تعداد مبلغ</label>
+              <input id="tierMax3" type="number" min="1" step="1" value="30">
+              <label for="tierFee3" style="margin-top:5px">حق‌الزحمه بازه</label>
+              <div class="fee"><input id="tierFee3" type="number" min="0" step="1000" value="12000000"></div>
+            </div>
+            <div class="tier" id="tierCard4">
+              <h4>بازه چهارم</h4><span class="range" id="tierRange4">۳۱ نفر به بالا</span>
+              <label>حداقل تعداد مبلغ</label>
+              <input type="text" value="۳۱ نفر به بالا" disabled>
+              <label for="tierFee4" style="margin-top:5px">حق‌الزحمه بازه</label>
+              <div class="fee"><input id="tierFee4" type="number" min="0" step="1000" value="16000000"></div>
+            </div>
+          </div>
+          <div class="tier-warning" id="tierWarning">حداکثر تعداد مبلغ در هر بازه باید از بازه قبلی بیشتر باشد. لطفاً اعداد را اصلاح کنید.</div>
+          <div class="tbl-foot"><span class="hint">حق‌الزحمه = (امتیاز ÷ حداکثر امتیاز) × سقف حق‌الزحمه بازه انتخاب‌شده</span></div>
+        </section>
+
+        <details class="saved no-print" id="savedBox">
+          <summary>📁 گزارش‌های ثبت‌شده در این مرورگر <span class="badge" id="savedCount">۰</span></summary>
+          <div class="saved-body" id="savedBody"></div>
+        </details>
+
+        <div class="actions no-print">
+          <button class="btn primary" type="submit">✔ ثبت گزارش</button>
+          <button class="btn secondary" type="button" id="previewBtn">پیش‌نمایش</button>
+          <button class="btn gold" type="button" id="exportAllBtn">📊 اکسل همه گزارش‌ها</button>
+          <button class="btn secondary" type="button" id="exportOneBtn">📄 اکسل این گزارش</button>
+          <button class="btn secondary" type="button" onclick="window.print()">🖨 چاپ فرم</button>
+          <button class="btn ghost" type="reset">پاک‌کردن فرم</button>
+        </div>
+      </form>
+    </main>
+
+    <aside>
+      <div class="sum-card">
+        <h3>خلاصه ارزیابی</h3>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1f5f8b"/><stop offset="100%" stop-color="#2f9c78"/>
+            </linearGradient></defs>
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-label"><b id="ringPct">۰٪</b><span>امتیاز نهایی</span></div>
+        </div>
+        <div class="sum-row"><span>استان</span><b id="sumProvince">—</b></div>
+        <div class="sum-row"><span>سرگروه</span><b id="sumLeader">—</b></div>
+        <div class="sum-row"><span>تعداد مبلغ</span><b id="sumCount">۰ نفر</b></div>
+        <div class="sum-row"><span>بازه انتخابی</span><b id="sumTier">بازه اول</b></div>
+        <div class="sum-row"><span>سقف بازه</span><b id="sumCap">۵٬۰۰۰٬۰۰۰ تومان</b></div>
+        <div class="sum-row"><span>امتیاز</span><b id="sumScore">۰ از ۱۰۰</b></div>
+        <div class="pay-box"><small>حق‌الزحمه قابل پرداخت</small><b id="sumPay">۰ تومان</b></div>
+        <div class="mini-actions no-print">
+          <button class="btn-mini" type="button" id="miniSave">ثبت</button>
+          <button class="btn-mini gold" type="button" id="miniExcel">اکسل</button>
+        </div>
+      </div>
+      <div class="sum-card" style="padding:13px 15px">
+        <div class="hint">💡 با کلیک روی «ویرایش شاخص‌ها» می‌توانید عنوان، گروه و سقف امتیاز هر شاخص را تغییر دهید، شاخص حذف یا اضافه کنید. این تنظیمات در همین مرورگر ذخیره می‌شود.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">گزارش</h3><div id="modalBody"></div><div class="actions"><button class="btn primary" id="modalOk">متوجه شدم</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= داده‌های پایه ================= */
+const provinces=[
+['آذربایجان شرقی','حجت الاسلام حسین ملکی'],['آذربایجان غربی','حجت الاسلام مهدی حمیدی'],['اردبیل','حجت الاسلام ناصر جوانبخت'],['اصفهان','حجت الاسلام مهدی دهشتی'],['البرز','حجت الاسلام بیگدلی'],['ایلام','حجت الاسلام سیدسجاد عبدالهی'],['بوشهر','حجت الاسلام سید محمدجواد حسینی'],['تهران','حجت الاسلام مهدی حسین‌پور'],['چهارمحال و بختیاری','حجت الاسلام مهدی اکبری بنی'],['خراسان جنوبی','حجت الاسلام جواد باقری'],['خراسان رضوی','حجت الاسلام سعید مداح'],['خراسان شمالی','حجت الاسلام صفی‌اله نوری'],['خوزستان','حجت الاسلام حجت عبدالهی'],['زنجان','حجت الاسلام علی باقری'],['سمنان','حجت الاسلام محمد حسین‌پور'],['سیستان','حجت الاسلام سید ریحان‌الله موسوی'],['بلوچستان','حجت الاسلام احمد بامری'],['فارس','حجت الاسلام محمدعلی برزگر'],['قزوین','حجت الاسلام سید محی‌الدین قوامی'],['قم','حجت الاسلام محمدرضا انصاری'],['کردستان','حجت الاسلام رضا علویان'],['کرمان','حجت الاسلام رضا بهاءآبادی'],['کرمانشاه','حجت الاسلام غلامرضا رضازاده'],['کهگیلویه و بویراحمد','حجت الاسلام سیداحمد اسلامی'],['گلستان','حجت الاسلام ابراهیم احمدی'],['گیلان','حجت الاسلام مرتضی فرحناک'],['لرستان','حجت الاسلام حمید بیرانوند'],['مازندران','حجت الاسلام یارعلی قنبری'],['مرکزی','حجت الاسلام مرتضی اسماعیلی'],['هرمزگان','حجت الاسلام موسی زارعی'],['همدان','حجت الاسلام رحیم مولوی'],['یزد','حجت الاسلام روح‌الله رحمانی']];
+
+const DEFAULT_ITEMS=[
+ {group:'شاخص مستقل',title:'تعداد مبلغ درخواستی استان',max:30},
+ {group:'انجام وظایف محوله بر اساس شرح وظایف سرگروه تبلیغی در ابلاغیه',title:'اهتمام به موضوع تبلیغ و ترویج سنت حسنه وقف',max:4},
+ {group:'',title:'حضور مؤثر در جلسات اداره کل اعزام مبلغ',max:3},
+ {group:'',title:'به‌کارگیری ظرفیت رابط تبلیغی بومی',max:3},
+ {group:'',title:'توسعه مناطق هدف تبلیغی در جانمایی مبلغین و سرکشی و نظارت',max:3},
+ {group:'',title:'جانمایی، اسکان و تغذیه مبلغین',max:4},
+ {group:'',title:'تعامل سازمانی اعم از ستاد و صف',max:3},
+ {group:'',title:'اطلاع‌رسانی عمومی پیش از اعزام',max:3},
+ {group:'',title:'سرکشی از مبلغین و رفع موانع تبلیغی در سطح استان',max:4},
+ {group:'',title:'تحویل گزارش تجمیعی سرکشی به اداره کل استان و اداره کل اعزام مبلغ',max:2},
+ {group:'',title:'تکمیل گزارش عملکرد مبلغ، تأیید و پیگیری ثبت آن',max:3},
+ {group:'',title:'معرفی مکتوب و مستند مبلغ یا مبلغین برتر',max:3},
+ {group:'تعامل با قرارگاه',title:'پیگیری ثبت درخواست و ارسال به‌موقع فهرست مبلغین',max:5},
+ {group:'',title:'اعزام از کارگروه‌های تبلیغ تخصصی',max:4},
+ {group:'',title:'تحویل محتوای تبلیغی به مبلغین',max:2},
+ {group:'',title:'حضور سرگروه و مبلغین در دوره آموزشی',max:4},
+ {group:'',title:'جلسه با مدیرکل استان و معاون فرهنگی و اجتماعی',max:3},
+ {group:'',title:'برگزاری دیدار مبلغین با مدیرکل استان به‌منظور هم‌اندیشی تبلیغی',max:2},
+ {group:'',title:'پیگیری تدارک تجهیزات تبلیغی قبل از اعزام',max:3},
+ {group:'',title:'پاسخگویی مناسب به قرارگاه',max:4},
+ {group:'',title:'ارسال فیلم و عکس از فعالیت مبلغین',max:4},
+ {group:'',title:'ارسال به‌موقع گزارش آماری عملکرد مبلغین',max:4}
+];
+
+/* ================= ابزارها ================= */
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const money=n=>Math.round(n||0).toLocaleString('fa-IR')+' تومان';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
+function show(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
+$('modalOk').onclick=()=>$('modal').classList.remove('show');
+
+/* ================= وضعیت ================= */
+let criteria=[];
+let approved=[];
+let editMode=false;
+
+function loadCriteria(){
+  try{
+    const raw=JSON.parse(localStorage.getItem('occasionCriteria')||'null');
+    if(Array.isArray(raw)&&raw.length&&raw.every(x=>x&&typeof x.title==='string')){
+      return raw.map(x=>({group:String(x.group||''),title:String(x.title||''),max:Math.max(0,Math.round(+x.max||0))}));
+    }
+  }catch(e){}
+  return DEFAULT_ITEMS.map(x=>({...x}));
+}
+function saveCriteria(){localStorage.setItem('occasionCriteria',JSON.stringify(criteria))}
+criteria=loadCriteria();
+approved=criteria.map(()=>0);
+
+/* ================= استان‌ها ================= */
+const province=$('province');
+provinces.forEach((p,i)=>{const o=document.createElement('option');o.value=p[0];o.textContent=fa(i+1)+' ـ '+p[0];province.appendChild(o)});
+province.addEventListener('change',()=>{const p=provinces.find(x=>x[0]===province.value);if(p)$('leader').value=p[1];updateSummary()});
+
+/* ================= جدول شاخص‌ها ================= */
+const tbody=$('criteria'),thead=$('criteriaHead');
+
+function renderCriteria(){
+  thead.innerHTML=editMode
+    ?'<tr><th>ردیف</th><th>گروه شاخص</th><th>عنوان زیرشاخص</th><th>حداکثر</th><th>امتیاز</th><th></th></tr>'
+    :'<tr><th>ردیف</th><th>عنوان شاخص</th><th>حداکثر</th><th>امتیاز قرارگاه</th></tr>';
+  tbody.innerHTML='';
+  let lastGroup=null;
+  criteria.forEach((it,i)=>{
+    if(!editMode && it.group && it.group!==lastGroup){
+      const tr=document.createElement('tr');tr.className='group-row';
+      tr.innerHTML='<td colspan="4">'+esc(it.group)+'</td>';
+      tbody.appendChild(tr);
+    }
+    if(it.group) lastGroup=it.group;
+
+    const tr=document.createElement('tr');
+    const val=approved[i]||0;
+    const pct=it.max?Math.min(100,val/it.max*100):0;
+    if(editMode){
+      tr.innerHTML=
+        '<td class="idx">'+fa(i+1)+'</td>'+
+        '<td><input data-edit="group" data-i="'+i+'" value="'+esc(it.group)+'" placeholder="گروه (اختیاری)" style="font-size:11px;padding:4px 6px"></td>'+
+        '<td><input data-edit="title" data-i="'+i+'" value="'+esc(it.title)+'" style="font-size:11px;padding:4px 6px"></td>'+
+        '<td class="max"><input data-edit="max" data-i="'+i+'" type="number" min="0" step="1" value="'+it.max+'" style="font-size:11px;padding:4px;text-align:center"></td>'+
+        '<td class="score"><input data-approved="'+i+'" type="number" min="0" max="'+it.max+'" step="1" value="'+val+'" style="--p:'+pct+'%"></td>'+
+        '<td><button class="btn-mini red" type="button" data-del="'+i+'" title="حذف">✕</button></td>';
+    }else{
+      tr.innerHTML=
+        '<td class="idx">'+fa(i+1)+'</td>'+
+        '<td class="title">'+esc(it.title)+'</td>'+
+        '<td class="max">'+fa(it.max)+'</td>'+
+        '<td class="score"><input aria-label="امتیاز '+(i+1)+'" data-approved="'+i+'" type="number" min="0" max="'+it.max+'" step="1" value="'+val+'" style="--p:'+pct+'%"></td>';
+    }
+    tbody.appendChild(tr);
+  });
+  if(editMode){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td colspan="6" style="padding:8px"><button class="btn-mini gold" type="button" id="addRow">＋ افزودن شاخص جدید</button></td>';
+    tbody.appendChild(tr);
+    $('addRow').onclick=()=>{criteria.push({group:'',title:'شاخص جدید',max:5});approved.push(0);saveCriteria();renderCriteria();totals()};
+  }
+  $('resetCriteria').style.display=editMode?'inline-flex':'none';
+  totals();
+}
+
+tbody.addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const i=+del.dataset.del;
+    criteria.splice(i,1);approved.splice(i,1);
+    saveCriteria();renderCriteria();return;
+  }
+});
+tbody.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.edit){
+    const i=+t.dataset.i;
+    if(t.dataset.edit==='max'){
+      let v=Math.max(0,Math.round(+t.value||0));
+      criteria[i].max=v;
+      const sc=tbody.querySelector('[data-approved="'+i+'"]');
+      if(sc){sc.max=v;if(+sc.value>v)sc.value=v}
+      saveCriteria();
+    }else{
+      criteria[i][t.dataset.edit]=t.value;
+      saveCriteria();
+    }
+  }
+});
+
+$('editToggle').onclick=()=>{
+  editMode=!editMode;
+  $('editToggle').textContent=editMode?'✔ پایان ویرایش':'✏️ ویرایش شاخص‌ها';
+  $('editToggle').classList.toggle('gold',editMode);
+  renderCriteria();
+};
+$('resetCriteria').onclick=()=>{
+  if(!confirm('عنوان و سقف همه شاخص‌ها به حالت پیش‌فرض بازگردد؟'))return;
+  criteria=DEFAULT_ITEMS.map(x=>({...x}));
+  approved=criteria.map(()=>0);
+  saveCriteria();renderCriteria();toast('شاخص‌ها بازگردانی شد');
+};
+
+/* ================= بازه‌ها ================= */
+function getTiers(){
+  return [1,2,3].map(i=>({
+    max:+$('tierMax'+i).value||0,
+    fee:+$('tierFee'+i).value||0,
+    label:['بازه اول','بازه دوم','بازه سوم'][i-1]
+  })).concat([{max:Infinity,fee:+$('tierFee4').value||0,label:'بازه چهارم'}]);
+}
+function tierConfigValid(t){
+  return t[0].max>0 && t[1].max>t[0].max && t[2].max>t[1].max;
+}
+
+/* ================= محاسبات ================= */
+function totals(){
+  const inputs=[...document.querySelectorAll('[data-approved]')];
+  let sum=0,maxTotal=0;
+  criteria.forEach(c=>maxTotal+=Math.max(0,+c.max||0));
+
+  inputs.forEach(inp=>{
+    const i=+inp.dataset.approved;
+    const max=Math.max(0,+criteria[i]?.max||0);
+    let v=+inp.value||0;
+    if(v<0)v=0;
+    if(v>max){v=max;inp.value=v}
+    approved[i]=v;
+    inp.style.setProperty('--p',(max?Math.min(100,v/max*100):0)+'%');
+    sum+=v;
+  });
+
+  const percent=maxTotal?sum/maxTotal*100:0;
+  const count=+$('preacherCount').value||0;
+  const tiers=getTiers(),valid=tierConfigValid(tiers);
+  $('tierWarning').classList.toggle('show',!valid);
+
+  let tierIndex=valid?tiers.findIndex((t,i)=>i===3||count<=t.max):0;
+  if(tierIndex<0)tierIndex=3;
+  const selected=tiers[tierIndex],cap=selected.fee||0;
+  const payment=Math.round(percent/100*cap);
+
+  [1,2,3,4].forEach(i=>{
+    const lower=i===1?1:tiers[i-2].max+1;
+    const upper=i===4?null:fa(tiers[i-1].max);
+    $('tierRange'+i).textContent=i===4?fa(lower)+' نفر به بالا':fa(lower)+' تا '+upper+' مبلغ';
+    $('tierCard'+i).classList.toggle('active',valid&&tierIndex===i-1);
+  });
+
+  $('chipCount').textContent=fa(criteria.length);
+  $('chipMax').textContent=fa(maxTotal);
+  $('meterFill').style.width=Math.min(100,percent)+'%';
+  $('meterLabel').textContent=fa(sum)+' از '+fa(maxTotal)+' امتیاز';
+  $('ringFg').style.strokeDashoffset=326.73*(1-Math.min(1,percent/100));
+  $('ringPct').textContent=fa(Math.round(percent))+'٪';
+  $('sumProvince').textContent=province.value||'—';
+  $('sumLeader').textContent=$('leader').value||'—';
+  $('sumCount').textContent=fa(count)+' نفر';
+  $('sumTier').textContent=selected.label;
+  $('sumCap').textContent=money(cap);
+  $('sumScore').textContent=fa(sum)+' از '+fa(maxTotal);
+  $('sumPay').textContent=money(payment);
+
+  return {approved:sum,maxTotal,percent,count,cap,payment,tier:selected.label,tiers,valid};
+}
+
+function updateSummary(){totals()}
+
+document.addEventListener('input',e=>{
+  if(e.target.matches('[data-approved],#preacherCount,[id^="tierMax"],[id^="tierFee"],#leader'))totals();
+});
+$('resetTiers').onclick=()=>{
+  const d={tierMax1:10,tierFee1:5000000,tierMax2:20,tierFee2:8000000,tierMax3:30,tierFee3:12000000,tierFee4:16000000};
+  Object.entries(d).forEach(([k,v])=>$(k).value=v);
+  totals();toast('بازه‌ها بازگردانی شد');
+};
+
+/* ================= جمع‌آوری داده ================= */
+function collect(){
+  const t=totals();
+  return {
+    province:province.value,
+    leader:$('leader').value,
+    event:$('event').value,
+    duration:$('duration').value,
+    preacherCount:t.count,
+    followup:$('followup').value,
+    notes:$('notes').value,
+    approved:t.approved,
+    maxTotal:t.maxTotal,
+    percent:Math.round(t.percent*10)/10,
+    cap:t.cap,
+    payment:t.payment,
+    tier:t.tier,
+    valid:t.valid,
+    criteria:criteria.map((c,i)=>({group:c.group,title:c.title,max:+c.max||0,approved:approved[i]||0})),
+    savedAt:new Date().toISOString()
+  };
+}
+
+/* ================= ذخیره‌سازی ================= */
+function getReports(){try{return JSON.parse(localStorage.getItem('occasionReports')||'[]')}catch(e){return[]}}
+function setReports(a){localStorage.setItem('occasionReports',JSON.stringify(a));renderSaved()}
+
+$('performanceForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=collect();
+  if(!d.valid){show('بازه‌های حق‌الزحمه نامعتبر است','حداکثر تعداد مبلغ در بازه‌ها باید به ترتیب افزایشی باشد.');return}
+  if(!d.province||!d.leader||!d.event){show('اطلاعات ناقص','لطفاً استان، نام سرگروه و مناسبت تبلیغی را تکمیل کنید.');return}
+  const all=getReports();
+  const old=all.findIndex(x=>x.province===d.province&&x.event===d.event);
+  if(old>=0)all[old]=d;else all.push(d);
+  setReports(all);
+  show('گزارش ثبت شد',
+    'گزارش عملکرد استان <b>'+esc(d.province)+'</b> با موفقیت ذخیره شد.<br>'+
+    'سرگروه: <b>'+esc(d.leader)+'</b><br>'+
+    'امتیاز: <b>'+fa(d.approved)+' از '+fa(d.maxTotal)+'</b> ('+fa(d.percent)+'٪)<br>'+
+    'حق‌الزحمه قابل پرداخت: <b style="color:#12805c">'+money(d.payment)+'</b><br>'+
+    '<small>تعداد گزارش‌های ذخیره‌شده: '+fa(all.length)+'</small>');
+  toast('گزارش ثبت شد');
+});
+
+$('previewBtn').onclick=()=>{
+  const d=collect();
+  show('پیش‌نمایش گزارش',
+    'استان: <b>'+esc(d.province||'—')+'</b><br>سرگروه: '+esc(d.leader||'—')+'<br>مناسبت: '+esc(d.event||'—')+'<br>'+
+    'تعداد مبلغ: '+fa(d.count)+'<br>بازه حق‌الزحمه: '+d.tier+'<br>'+
+    'امتیاز: '+fa(d.approved)+' از '+fa(d.maxTotal)+' ('+fa(d.percent)+'٪)<br>'+
+    'سقف حق‌الزحمه: '+money(d.cap)+'<br>حق‌الزحمه قابل پرداخت: <b>'+money(d.payment)+'</b>');
+};
+
+$('performanceForm').addEventListener('reset',()=>setTimeout(()=>{
+  approved=criteria.map(()=>0);
+  renderCriteria();totals();
+},0));
+
+/* ================= لیست گزارش‌ها ================= */
+function renderSaved(){
+  const all=getReports();
+  $('savedCount').textContent=fa(all.length);
+  const box=$('savedBody');
+  if(!all.length){box.innerHTML='<div class="empty">هنوز گزارشی ثبت نشده است.</div>';return}
+  let rows='<table class="saved-table"><thead><tr><th>#</th><th>استان</th><th>سرگروه</th><th>مناسبت</th><th>امتیاز</th><th>پرداختی (تومان)</th><th></th></tr></thead><tbody>';
+  all.forEach((d,i)=>{
+    rows+='<tr><td>'+fa(i+1)+'</td><td>'+esc(d.province)+'</td><td>'+esc(d.leader)+'</td><td>'+esc(d.event)+'</td>'+
+      '<td class="num">'+fa(d.approved)+' / '+fa(d.maxTotal||100)+'</td>'+
+      '<td class="num">'+Math.round(d.payment||0).toLocaleString('fa-IR')+'</td>'+
+      '<td style="display:flex;gap:4px"><button class="btn-mini" data-load="'+i+'">بازکردن</button><button class="btn-mini red" data-remove="'+i+'">حذف</button></td></tr>';
+  });
+  rows+='</tbody></table>';
+  box.innerHTML=rows;
+}
+$('savedBody').addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'),r=e.target.closest('[data-remove]');
+  if(l){
+    const d=getReports()[+l.dataset.load];if(!d)return;
+    province.value=d.province||'';
+    $('leader').value=d.leader||'';
+    $('event').value=d.event||'';
+    $('duration').value=d.duration||'';
+    $('preacherCount').value=d.preacherCount||0;
+    $('followup').value=d.followup||'ثبت نشده';
+    $('notes').value=d.notes||'';
+    if(Array.isArray(d.criteria)&&d.criteria.length){
+      criteria=d.criteria.map(c=>({group:c.group||'',title:c.title||'',max:+c.max||0}));
+      approved=d.criteria.map(c=>+c.approved||0);
+      saveCriteria();renderCriteria();
+    }
+    if(d.tiers){
+      [1,2,3].forEach(i=>{if(d.tiers[i-1]){$('tierMax'+i).value=d.tiers[i-1].max;$('tierFee'+i).value=d.tiers[i-1].fee||''}});
+      if(d.tiers[3])$('tierFee4').value=d.tiers[3].fee||'';
+    }
+    totals();toast('گزارش بازخوانی شد');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(r){
+    const i=+r.dataset.remove,all=getReports();
+    all.splice(i,1);setReports(all);toast('گزارش حذف شد');
+  }
+});
+
+/* ================= خروجی اکسل حرفه‌ای ================= */
+const XL={
+  navy:'FF0D2137',navy2:'FF173A5C',blue:'FF1F5F8B',gold:'FFC9A24A',goldL:'FFFBF3E0',
+  light:'FFF4F8FC',line:'FFDCE5EE',green:'FF12805C',greenL:'FFEAF7F1',white:'FFFFFFFF',
+  ink:'FF152435',muted:'FF6B7F93',zebra:'FFFAFCFE'
+};
+const xFill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+const xBorder=(c=XL.line)=>{const b={style:'thin',color:{argb:c}};return{top:b,left:b,bottom:b,right:b}};
+const xFont=(o={})=>({name:'Tahoma',size:10,color:{argb:XL.ink},...o});
+
+function ensureExcelJS(){
+  if(window.ExcelJS)return Promise.resolve(true);
+  return new Promise(res=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    s.onload=()=>res(!!window.ExcelJS);
+    s.onerror=()=>res(false);
+    document.head.appendChild(s);
+  });
+}
+function safeSheetName(s){
+  return String(s||'گزارش').replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,31)||'گزارش';
+}
+function uniqueNames(reports){
+  const used=new Set(['خلاصه گزارش‌ها','تنظیمات شاخص‌ها']);
+  return reports.map((d,i)=>{
+    let base=safeSheetName((d.province||'گزارش')+'-'+(d.event||'مناسبتی'));
+    let name=base,n=2;
+    while(used.has(name)){name=(base.slice(0,27)+'-'+n++).slice(0,31)}
+    used.add(name);return name;
+  });
+}
+const q=name=>"'"+String(name).replace(/'/g,"''")+"'";
+
+/* -------- برگه جزئیات یک گزارش -------- */
+function buildDetail(wb,d,name){
+  const ws=wb.addWorksheet(name,{views:[{rightToLeft:true,showGridLines:false}]});
+  ws.columns=[{width:6},{width:26},{width:52},{width:13},{width:13}];
+
+  // عنوان
+  ws.mergeCells('A1:E1');
+  const t=ws.getCell('A1');
+  t.value='فرم ارزیابی عملکرد مناسبتی سرگروه‌های تبلیغی';
+  t.font=xFont({size:14,bold:true,color:{argb:XL.white}});
+  t.fill=xFill(XL.navy);t.alignment={horizontal:'center',vertical:'middle'};
+  ws.getRow(1).height=34;
+
+  ws.mergeCells('A2:E2');
+  const st=ws.getCell('A2');
+  st.value='اداره کل اعزام مبلغ سازمان اوقاف و امور خیریه  |  گزارش عملکرد استان';
+  st.font=xFont({size:9,color:{argb:'FFD8E4EF'}});
+  st.fill=xFill(XL.navy2);st.alignment={horizontal:'center',vertical:'middle'};
+  ws.getRow(2).height=20;
+
+  // اطلاعات پایه
+  const info=[
+    ['استان',d.province||'—','نام سرگروه',d.leader||'—'],
+    ['مناسبت تبلیغی',d.event||'—','مدت حضور',d.duration||'—'],
+    ['تعداد مبلغ اعزامی',d.preacherCount||0,'پیگیری غیرمستقیم',d.followup||'—'],
+    ['بازه حق‌الزحمه',d.tier||'—','سقف حق‌الزحمه (تومان)',d.cap||0]
+  ];
+  let r=4;
+  info.forEach(row=>{
+    ws.getCell('A'+r).value=row[0];
+    ws.mergeCells('B'+r+':C'+r);ws.getCell('B'+r).value=row[1];
+    ws.getCell('D'+r).value=row[2];
+    ws.getCell('E'+r).value=row[3];
+    ['A','B','C','D','E'].forEach(col=>{
+      const c=ws.getCell(col+r);
+      c.border=xBorder();c.font=xFont({size:10});
+      c.alignment={horizontal:col==='A'||col==='D'?'right':'center',vertical:'middle',wrapText:true};
+      if(col==='A'||col==='D'){c.font=xFont({size:10,bold:true,color:{argb:XL.navy}});c.fill=xFill(XL.light)}
+      else c.fill=xFill(XL.white);
+    });
+    if(typeof row[3]==='number')ws.getCell('E'+r).numFmt='#,##0';
+    ws.getRow(r).height=21;
+    r++;
+  });
+
+  // سرستون شاخص‌ها
+  const hr=r+1;
+  const heads=['ردیف','گروه شاخص','عنوان شاخص','حداکثر امتیاز','امتیاز کسب‌شده'];
+  heads.forEach((h,i)=>{
+    const c=ws.getCell(hr,i+1);
+    c.value=h;c.font=xFont({size:10,bold:true,color:{argb:XL.white}});
+    c.fill=xFill(XL.blue);c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+    c.border=xBorder(XL.blue);
+  });
+  ws.getRow(hr).height=28;
+
+  // ردیف‌های شاخص
+  const list=d.criteria&&d.criteria.length?d.criteria:DEFAULT_ITEMS.map(x=>({...x,approved:0}));
+  let row=hr+1,lastGroup=null;
+  const firstData=row;
+  list.forEach((it,i)=>{
+    if(it.group&&it.group!==lastGroup){
+      ws.mergeCells('A'+row+':E'+row);
+      const g=ws.getCell('A'+row);
+      g.value=it.group;g.font=xFont({size:10,bold:true,color:{argb:XL.navy}});
+      g.fill=xFill(XL.goldL);g.alignment={horizontal:'right',vertical:'middle'};
+      g.border=xBorder();
+      ws.getRow(row).height=20;
+      row++;
+    }
+    if(it.group)lastGroup=it.group;
+
+    const vals=[i+1,it.group||'',it.title,+it.max||0,+it.approved||0];
+    vals.forEach((v,ci)=>{
+      const c=ws.getCell(row,ci+1);
+      c.value=v;c.border=xBorder();
+      c.font=xFont({size:10});
+      c.alignment={horizontal:ci===0||ci===3||ci===4?'center':'right',vertical:'middle',wrapText:ci===2};
+      if(i%2===1)c.fill=xFill(XL.zebra);
+      if(ci===3||ci===4)c.numFmt='#,##0';
+      if(ci===4)c.font=xFont({size:10,bold:true,color:{argb:XL.green}});
+    });
+    ws.getRow(row).height=22;
+    row++;
+  });
+  const lastData=row-1;
+
+  // جمع کل
+  const totalRow=row+1;
+  ws.mergeCells('A'+totalRow+':C'+totalRow);
+  const tl=ws.getCell('A'+totalRow);
+  tl.value='جمع کل';tl.font=xFont({size:11,bold:true,color:{argb:XL.white}});
+  tl.fill=xFill(XL.navy);tl.alignment={horizontal:'center',vertical:'middle'};
+  ['A','B','C','D','E'].forEach(col=>ws.getCell(col+totalRow).border=xBorder(XL.navy));
+
+  const maxCell='D'+totalRow, scoreCell='E'+totalRow;
+  ws.getCell(maxCell).value=list.reduce((a,x)=>a+(+x.max||0),0);
+  ws.getCell(scoreCell).value={formula:'SUM(E'+firstData+':E'+lastData+')',result:list.reduce((a,x)=>a+(+x.approved||0),0)};
+  [maxCell,scoreCell].forEach(a=>{
+    const c=ws.getCell(a);c.fill=xFill(XL.navy);c.font=xFont({size:11,bold:true,color:{argb:XL.white}});
+    c.alignment={horizontal:'center',vertical:'middle'};c.numFmt='#,##0';
+  });
+  ws.getRow(totalRow).height=24;
+
+  // بلوک پرداخت
+  const pctRow=totalRow+2, capRow=totalRow+3, payRow=totalRow+4;
+  const payRows=[
+    [pctRow,'درصد امتیاز نهایی',{formula:'IF('+maxCell+'=0,0,'+scoreCell+'/'+maxCell+')',result:(d.percent||0)/100},'0.0%'],
+    [capRow,'سقف حق‌الزحمه بازه (تومان)',d.cap||0,'#,##0'],
+    [payRow,'حق‌الزحمه قابل پرداخت (تومان)',{formula:'ROUND(D'+pctRow+'*D'+capRow+',0)',result:d.payment||0},'#,##0']
+  ];
+  payRows.forEach(([rr,label,val,fmt])=>{
+    ws.mergeCells('A'+rr+':C'+rr);
+    const l=ws.getCell('A'+rr);
+    l.value=label;l.font=xFont({size:10.5,bold:true,color:{argb:XL.navy}});
+    l.fill=xFill(XL.light);l.alignment={horizontal:'right',vertical:'middle'};
+    ws.mergeCells('D'+rr+':E'+rr);
+    const v=ws.getCell('D'+rr);
+    v.value=val;v.numFmt=fmt;v.alignment={horizontal:'center',vertical:'middle'};
+    v.font=xFont({size:11,bold:true,color:{argb:rr===payRow?XL.green:XL.ink}});
+    v.fill=xFill(rr===payRow?XL.greenL:XL.white);
+    ['A','B','C','D','E'].forEach(col=>ws.getCell(col+rr).border=xBorder());
+    ws.getRow(rr).height=22;
+  });
+
+  // توضیحات
+  const noteRow=payRow+2;
+  ws.mergeCells('A'+noteRow+':E'+noteRow);
+  const n=ws.getCell('A'+noteRow);
+  n.value='توضیحات: '+(d.notes||'—');
+  n.font=xFont({size:9.5,color:{argb:XL.muted}});
+  n.alignment={horizontal:'right',vertical:'top',wrapText:true};
+  n.border=xBorder();
+  ws.getRow(noteRow).height=34;
+
+  ws.pageSetup={orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}};
+  ws.headerFooter={oddFooter:'&Cصفحه &P از &N'};
+
+  return {name,totalRow,scoreCell,maxCell,pctRow,payRow,capRow};
+}
+
+/* -------- برگه خلاصه -------- */
+function buildSummary(wb,reports,details){
+  const ws=wb.addWorksheet('خلاصه گزارش‌ها',{views:[{rightToLeft:true,state:'frozen',ySplit:4,showGridLines:false}]});
+  ws.columns=[{width:6},{width:17},{width:27},{width:22},{width:11},{width:14},{width:11},{width:12},{width:10},{width:17},{width:20},{width:13}];
+
+  ws.mergeCells('A1:L1');
+  const t=ws.getCell('A1');
+  t.value='گزارش تجمیعی عملکرد مناسبتی سرگروه‌های تبلیغی';
+  t.font=xFont({size:15,bold:true,color:{argb:XL.white}});
+  t.fill=xFill(XL.navy);t.alignment={horizontal:'center',vertical:'middle'};
+  ws.getRow(1).height=38;
+
+  ws.mergeCells('A2:L2');
+  const sub=ws.getCell('A2');
+  const jdate=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(new Date());
+  sub.value='اداره کل اعزام مبلغ سازمان اوقاف و امور خیریه   •   تعداد گزارش‌ها: '+fa(reports.length)+'   •   تاریخ تهیه: '+jdate;
+  sub.font=xFont({size:9.5,color:{argb:'FFD8E4EF'}});
+  sub.fill=xFill(XL.navy2);sub.alignment={horizontal:'center',vertical:'middle'};
+  ws.getRow(2).height=22;
+
+  const heads=['ردیف','استان','نام سرگروه','مناسبت تبلیغی','تعداد مبلغ','بازه حق‌الزحمه','امتیاز','حداکثر امتیاز','درصد','سقف حق‌الزحمه (تومان)','حق‌الزحمه پرداختی (تومان)','تاریخ ثبت'];
+  heads.forEach((h,i)=>{
+    const c=ws.getCell(3,i+1);
+    c.value=h;c.font=xFont({size:10,bold:true,color:{argb:XL.white}});
+    c.fill=xFill(XL.blue);c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+    c.border=xBorder(XL.blue);
+  });
+  ws.getRow(3).height=34;
+
+  let r=4;
+  reports.forEach((d,i)=>{
+    const det=details[i];
+    const vals=[
+      i+1,
+      d.province||'—',
+      d.leader||'—',
+      d.event||'—',
+      d.preacherCount||0,
+      d.tier||'—',
+      {formula:q(det.name)+'!'+det.scoreCell,result:d.approved||0},
+      {formula:q(det.name)+'!'+det.maxCell,result:d.maxTotal||0},
+      {formula:q(det.name)+'!D'+det.pctRow,result:(d.percent||0)/100},
+      {formula:q(det.name)+'!D'+det.capRow,result:d.cap||0},
+      {formula:q(det.name)+'!D'+det.payRow,result:d.payment||0},
+      d.savedAt?new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(d.savedAt)):'—'
+    ];
+    vals.forEach((v,ci)=>{
+      const c=ws.getCell(r,ci+1);
+      c.value=v;c.border=xBorder();
+      c.font=xFont({size:10,color:{argb:ci===10?XL.green:XL.ink},bold:ci===10});
+      c.alignment={horizontal:[1,2,3,5,11].includes(ci)?'right':'center',vertical:'middle',wrapText:ci===3};
+      if(i%2===1)c.fill=xFill(XL.zebra);
+      if(ci===6||ci===7||ci===9||ci===10)c.numFmt='#,##0';
+      if(ci===8)c.numFmt='0.0%';
+    });
+    ws.getRow(r).height=24;
+    r++;
+  });
+
+  // جمع کل
+  const tr=r;
+  ws.mergeCells('A'+tr+':F'+tr);
+  const tl=ws.getCell('A'+tr);
+  tl.value='جمع کل گزارش‌ها ('+fa(reports.length)+' گزارش)';
+  tl.font=xFont({size:10.5,bold:true,color:{argb:XL.white}});
+  tl.fill=xFill(XL.navy);tl.alignment={horizontal:'center',vertical:'middle'};
+
+  const sumScore=ws.getCell('G'+tr);
+  sumScore.value={formula:'SUM(G4:G'+(tr-1)+')',result:reports.reduce((a,x)=>a+(+x.approved||0),0)};
+  const sumMax=ws.getCell('H'+tr);
+  sumMax.value={formula:'SUM(H4:H'+(tr-1)+')',result:reports.reduce((a,x)=>a+(+x.maxTotal||0),0)};
+  const sumPct=ws.getCell('I'+tr);
+  sumPct.value={formula:'IF(H'+tr+'=0,0,G'+tr+'/H'+tr+')',result:0};
+  const sumCap=ws.getCell('J'+tr);
+  sumCap.value={formula:'SUM(J4:J'+(tr-1)+')',result:reports.reduce((a,x)=>a+(+x.cap||0),0)};
+  const sumPay=ws.getCell('K'+tr);
+  sumPay.value={formula:'SUM(K4:K'+(tr-1)+')',result:reports.reduce((a,x)=>a+(+x.payment||0),0)};
+
+  for(let ci=1;ci<=12;ci++){
+    const c=ws.getCell(tr,ci);
+    if(!c.value&&ci!==1)c.value=null;
+    c.fill=xFill(XL.navy);c.font=xFont({size:10.5,bold:true,color:{argb:XL.white}});
+    c.alignment={horizontal:'center',vertical:'middle'};c.border=xBorder(XL.navy);
+  }
+  sumPct.numFmt='0.0%';[sumScore,sumMax,sumCap,sumPay].forEach(c=>c.numFmt='#,##0');
+  ws.getRow(tr).height=26;
+
+  ws.autoFilter={from:{row:3,column:1},to:{row:tr-1,column:12}};
+  ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,margins:{left:.3,right:.3,top:.5,bottom:.5,header:.2,footer:.2}};
+  ws.headerFooter={oddFooter:'&Cصفحه &P از &N'};
+  return ws;
+}
+
+/* -------- برگه تنظیمات شاخص‌ها -------- */
+function buildCriteriaSheet(wb,reports){
+  const src=(reports[reports.length-1]?.criteria)||criteria;
+  const ws=wb.addWorksheet('تنظیمات شاخص‌ها',{views:[{rightToLeft:true,showGridLines:false}]});
+  ws.columns=[{width:6},{width:34},{width:56},{width:14}];
+
+  ws.mergeCells('A1:D1');
+  const t=ws.getCell('A1');
+  t.value='فهرست شاخص‌ها و سقف امتیاز (قابل ویرایش دستی)';
+  t.font=xFont({size:13,bold:true,color:{argb:XL.white}});
+  t.fill=xFill(XL.navy);t.alignment={horizontal:'center',vertical:'middle'};
+  ws.getRow(1).height=32;
+
+  ws.mergeCells('A2:D2');
+  const n=ws.getCell('A2');
+  n.value='با تغییر ستون «حداکثر امتیاز» و به‌روزرسانی ستون امتیاز در برگه هر گزارش، درصد و حق‌الزحمه به‌صورت خودکار محاسبه می‌شود.';
+  n.font=xFont({size:9,color:{argb:XL.muted}});
+  n.alignment={horizontal:'right',vertical:'middle',wrapText:true};
+  n.fill=xFill(XL.light);
+  ws.getRow(2).height=28;
+
+  ['ردیف','گروه شاخص','عنوان زیرشاخص','حداکثر امتیاز'].forEach((h,i)=>{
+    const c=ws.getCell(3,i+1);
+    c.value=h;c.font=xFont({size:10,bold:true,color:{argb:XL.white}});
+    c.fill=xFill(XL.blue);c.alignment={horizontal:'center',vertical:'middle'};c.border=xBorder(XL.blue);
+  });
+  ws.getRow(3).height=26;
+
+  let r=4;
+  src.forEach((it,i)=>{
+    const vals=[i+1,it.group||'—',it.title,+it.max||0];
+    vals.forEach((v,ci)=>{
+      const c=ws.getCell(r,ci+1);
+      c.value=v;c.border=xBorder();c.font=xFont({size:10});
+      c.alignment={horizontal:ci===0||ci===3?'center':'right',vertical:'middle',wrapText:ci===2};
+      if(i%2===1)c.fill=xFill(XL.zebra);
+      if(ci===3)c.numFmt='#,##0';
+ 
