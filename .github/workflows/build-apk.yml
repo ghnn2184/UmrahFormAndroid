@@ -20,7 +20,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -32,14 +31,12 @@ jobs:
             echo "Unzipping $ZIP_FILE..."
             unzip -o "$ZIP_FILE" -d .
           fi
-          # اگر فایل‌ها درون یک زیرپوشه باز شده باشند، آنها را به ریشه منتقل کن
           if [ ! -f "build.gradle.kts" ] && [ ! -f "build.gradle" ]; then
             SUB_DIR=$(find . -maxdepth 2 -name "build.gradle*" -exec dirname {} \; | head -n 1)
             if [ -n "$SUB_DIR" ] && [ "$SUB_DIR" != "." ]; then
               cp -rn "$SUB_DIR"/* .
             fi
           fi
-          # اگر gradlew وجود نداشت، آن را به طور خودکار بساز
           if [ ! -f "./gradlew" ]; then
             echo "Generating Gradle wrapper..."
             gradle wrapper --gradle-version 8.2
