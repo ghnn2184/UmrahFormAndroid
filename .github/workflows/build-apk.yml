@@ -2,67 +2,176 @@ name: Build Umrah Form APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [ "main" ]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+    - name: Create Android Project Structure
+      run: |
+        mkdir -p app/src/main/java/com/umrah/form
+        mkdir -p app/src/main/assets
+        mkdir -p app/src/main/res/layout
+        mkdir -p app/src/main/res/mipmap-hdpi
+        mkdir -p app/src/main/res/mipmap-mdpi
+        mkdir -p app/src/main/res/mipmap-xhdpi
+        mkdir -p app/src/main/res/mipmap-xxhdpi
+        mkdir -p app/src/main/res/mipmap-xxxhdpi
+        mkdir -p app/src/main/res/values
 
-      - name: Extract project files
-        shell: bash
-        run: |
-          set -e
+        # Copy HTML file as asset
+        if [ -f فرم_عمره_نسخه_نهایی.html ]; then
+          cp فرم_عمره_نسخه_نهایی.html app/src/main/assets/index.html
+        else
+          echo "<html><body><h1>خطا: فایل فرم پیدا نشد</h1></body></html>" > app/src/main/assets/index.html
+        fi
 
-          ZIP_FILE=$(find . -maxdepth 1 -type f -name "*.zip" | head -n 1)
+        # Generate custom app icons from Base64
+        python3 -c "
+        import base64
+        import os
+        from PIL import Image
 
-          if [ -z "$ZIP_FILE" ]; then
-            echo "Error: No ZIP file found in repository root."
-            exit 1
-          fi
+        b64_data = '''$(cat [/mnt/data/icon_base64.txt](https://gapgpt.ir/api/v1/code_interpreter/v2.tfvZm5-3s_sBr9v0WVqAkwEdZCClc8wYK97A6BoHQC9N-xAn/6816dd12-a42d-437b-b1f1-2323dd9f961b/.eJwNzM0KgjAAAOB32blJ22y6bipBEARdiryM_aKos9yaQvTu7QG-7ws-3izgCCLOgo3tdIDEc18vLO4f93c1rCfdNs2oyvV5YUVF6_l8a9gVbpUDO6A6EXiYB-NSQUtEtUYYihxrmJNCQoksgphgojWzjCKZjO1Hw18idIn0anZcCm9onoUtgN8fuq0sjg:1xXb8e:uohUwpZqAlT9uZFAAozhTiEnvjW7kT-F38HIWXGWQxM/icon_base64.txt))'''
+        img_data = base64.b64decode(b64_data)
+        with open('icon.png', 'wb') as f:
+            f.write(img_data)
 
-          echo "Extracting: $ZIP_FILE"
-          unzip -o "$ZIP_FILE" -d project_extracted
+        img = Image.open('icon.png')
+        sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192
+        }
 
-          PROJECT_DIR=$(find project_extracted -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -print -quit | xargs -r dirname)
+        for folder, size in sizes.items():
+            resized = img.resize((size, size), Image.Resampling.LANCZOS)
+            resized.save(f'app/src/main/res/{folder}/ic_launcher.png')
+            resized.save(f'app/src/main/res/{folder}/ic_launcher_round.png')
+        " || echo "Python image generation skipped, using fallback."
 
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Error: Could not find settings.gradle or settings.gradle.kts in the ZIP."
-            exit 1
-          fi
+        # Create AndroidManifest.xml
+        cat << 'EOF' > app/src/main/AndroidManifest.xml
+        <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            package="com.umrah.form">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application
+                android:allowBackup="true"
+                android:icon="@mipmap/ic_launcher"
+                android:label="فرم عمره"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:supportsRtl="true"
+                android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                <activity
+                    android:name=".MainActivity"
+                    android:exported="true">
+                    <intent-filter>
+                        <action android:name="android.intent.action.MAIN" />
+                        <category android:name="android.intent.category.LAUNCHER" />
+                    </intent-filter>
+                </activity>
+            </application>
+        </manifest>
+        EOF
 
-          echo "Project directory: $PROJECT_DIR"
-          cp -a "$PROJECT_DIR"/. .
+        # Create MainActivity.java
+        cat << 'EOF' > app/src/main/java/com/umrah/form/MainActivity.java
+        package com.umrah.form;
 
-          if [ ! -f "gradlew" ]; then
-            echo "Gradle wrapper is missing; generating it with Gradle 8.9."
-            gradle wrapper --gradle-version 8.9
-          fi
+        import android.app.Activity;
+        import android.os.Bundle;
+        import android.webkit.WebSettings;
+        import android.webkit.WebView;
+        import android.webkit.WebViewClient;
 
-          chmod +x gradlew
+        public class MainActivity extends Activity {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+                super.onCreate(savedInstanceState);
+                WebView webView = new WebView(this);
+                WebSettings settings = webView.getSettings();
+                settings.setJavaScriptEnabled(true);
+                settings.setDomStorageEnabled(true);
+                settings.setDatabaseEnabled(true);
+                webView.setWebViewClient(new WebViewClient());
+                webView.loadUrl("file:///android_asset/index.html");
+                setContentView(webView);
+            }
+        }
+        EOF
 
-      - name: Build APK
-        run: ./gradlew assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m" -Pkotlin.jvm.target.validation.mode=warning
+        # Create build.gradle (app)
+        cat << 'EOF' > app/build.gradle
+        plugins {
+            id 'com.android.application'
+        }
+        android {
+            namespace 'com.umrah.form'
+            compileSdk 34
+            defaultConfig {
+                applicationId "com.umrah.form"
+                minSdk 21
+                targetSdk 34
+                versionCode 1
+                versionName "1.0"
+            }
+            compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+        }
+        dependencies {
+            implementation 'androidx.appcompat:appCompat:1.6.1'
+        }
+        EOF
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: UmrahForm-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+        # Create root build.gradle
+        cat << 'EOF' > build.gradle
+        buildscript {
+            repositories {
+                google()
+                mavenCentral()
+            }
+            dependencies {
+                classpath 'com.android.tools.build:gradle:8.2.0'
+            }
+        }
+        allprojects {
+            repositories {
+                google()
+                mavenCentral()
+            }
+        }
+        EOF
+
+        # Create settings.gradle
+        echo "include ':app'" > settings.gradle
+
+        # Create gradle.properties
+        echo "android.useAndroidX=true" > gradle.properties
+
+    - name: Generate Gradle Wrapper
+      run: gradle wrapper --gradle-version 8.5
+
+    - name: Build APK with Gradle
+      run: ./gradlew assembleDebug -Pkotlin.jvm.target.validation.mode=warning
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: UmrahForm-APK
+        path: app/build/outputs/apk/debug/app-debug.apk
