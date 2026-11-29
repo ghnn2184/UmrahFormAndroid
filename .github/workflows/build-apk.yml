@@ -19,52 +19,46 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Create Android Project Structure
+    - name: Create Android Project Structure & Assets
       run: |
         mkdir -p app/src/main/java/com/umrah/form
         mkdir -p app/src/main/assets
-        mkdir -p app/src/main/res/layout
-        mkdir -p app/src/main/res/mipmap-hdpi
         mkdir -p app/src/main/res/mipmap-mdpi
+        mkdir -p app/src/main/res/mipmap-hdpi
         mkdir -p app/src/main/res/mipmap-xhdpi
         mkdir -p app/src/main/res/mipmap-xxhdpi
         mkdir -p app/src/main/res/mipmap-xxxhdpi
-        mkdir -p app/src/main/res/values
 
-        # Copy HTML file as asset
-        if [ -f فرم_عمره_نسخه_نهایی.html ]; then
-          cp فرم_عمره_نسخه_نهایی.html app/src/main/assets/index.html
+        # Copy HTML file
+        if [ -f "فرم_عمره_نسخه_نهایی.html" ]; then
+          cp "فرم_عمره_نسخه_نهایی.html" app/src/main/assets/index.html
         else
           echo "<html><body><h1>خطا: فایل فرم پیدا نشد</h1></body></html>" > app/src/main/assets/index.html
         fi
 
-        # Generate custom app icons from Base64
+        # Create a simple valid 48x48 green PNG icon programmatically to satisfy AAPT resource check
         python3 -c "
-        import base64
-        import os
-        from PIL import Image
+        import zlib, struct
+        def make_png():
+            w = h = 48
+            # Raw image data: RGBA (deep emerald green)
+            raw = b''.join(b'\x00\x0c\x3b\x2c' * w for _ in range(h))
+            def chunk(t, d):
+                return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+            png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+            return png
+        
+        icon_bytes = make_png()
+        for folder in ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi']:
+            import os
+            os.makedirs(f'app/src/main/res/{folder}', exist_ok=True)
+            with open(f'app/src/main/res/{folder}/ic_launcher.png', 'wb') as f:
+                f.write(icon_bytes)
+            with open(f'app/src/main/res/{folder}/ic_launcher_round.png', 'wb') as f:
+                f.write(icon_bytes)
+        "
 
-        b64_data = '''$(cat [/mnt/data/icon_base64.txt](https://gapgpt.ir/api/v1/code_interpreter/v2.tfvZm5-3s_sBr9v0WVqAkwEdZCClc8wYK97A6BoHQC9N-xAn/6816dd12-a42d-437b-b1f1-2323dd9f961b/.eJwNzM0KgjAAAOB32blJ22y6bipBEARdiryM_aKos9yaQvTu7QG-7ws-3izgCCLOgo3tdIDEc18vLO4f93c1rCfdNs2oyvV5YUVF6_l8a9gVbpUDO6A6EXiYB-NSQUtEtUYYihxrmJNCQoksgphgojWzjCKZjO1Hw18idIn0anZcCm9onoUtgN8fuq0sjg:1xXb8e:uohUwpZqAlT9uZFAAozhTiEnvjW7kT-F38HIWXGWQxM/icon_base64.txt))'''
-        img_data = base64.b64decode(b64_data)
-        with open('icon.png', 'wb') as f:
-            f.write(img_data)
-
-        img = Image.open('icon.png')
-        sizes = {
-            'mipmap-mdpi': 48,
-            'mipmap-hdpi': 72,
-            'mipmap-xhdpi': 96,
-            'mipmap-xxhdpi': 144,
-            'mipmap-xxxhdpi': 192
-        }
-
-        for folder, size in sizes.items():
-            resized = img.resize((size, size), Image.Resampling.LANCZOS)
-            resized.save(f'app/src/main/res/{folder}/ic_launcher.png')
-            resized.save(f'app/src/main/res/{folder}/ic_launcher_round.png')
-        " || echo "Python image generation skipped, using fallback."
-
-        # Create AndroidManifest.xml
+        # AndroidManifest.xml
         cat << 'EOF' > app/src/main/AndroidManifest.xml
         <manifest xmlns:android="http://schemas.android.com/apk/res/android"
             package="com.umrah.form">
@@ -88,7 +82,7 @@ jobs:
         </manifest>
         EOF
 
-        # Create MainActivity.java
+        # MainActivity.java
         cat << 'EOF' > app/src/main/java/com/umrah/form/MainActivity.java
         package com.umrah.form;
 
@@ -114,7 +108,7 @@ jobs:
         }
         EOF
 
-        # Create build.gradle (app)
+        # app/build.gradle
         cat << 'EOF' > app/build.gradle
         plugins {
             id 'com.android.application'
@@ -139,7 +133,7 @@ jobs:
         }
         EOF
 
-        # Create root build.gradle
+        # root build.gradle
         cat << 'EOF' > build.gradle
         buildscript {
             repositories {
@@ -158,10 +152,7 @@ jobs:
         }
         EOF
 
-        # Create settings.gradle
         echo "include ':app'" > settings.gradle
-
-        # Create gradle.properties
         echo "android.useAndroidX=true" > gradle.properties
 
     - name: Generate Gradle Wrapper
